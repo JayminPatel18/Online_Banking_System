@@ -8,8 +8,10 @@ import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.math.BigDecimal;
 
@@ -39,22 +41,28 @@ public class AccountController {
     }
 
     // create api deposit amount
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     @PostMapping("/{id}/deposit")
     public ResponseEntity<String> deposit(
             @PathVariable Long id,
-            @RequestParam BigDecimal amount){
+            @RequestParam BigDecimal amount,
+            Authentication authentication){
 
-        accountService.deposit(id, amount);
+        String email = authentication.getName();
+        accountService.deposit(id, amount, email);
         return ResponseEntity.ok("Deposit Successful");
     }
 
     // create api withdraw
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     @PostMapping("/{id}/withdraw")
     public ResponseEntity<String> withdraw(
             @PathVariable Long id,
-            @RequestParam BigDecimal amount ){
+            @RequestParam BigDecimal amount,
+            Authentication authentication ){
 
-        accountService.withdraw(id, amount);
+        String email = authentication.getName();
+        accountService.withdraw(id, amount, email);
         return ResponseEntity.ok("Withdraw Successful");
     }
 
@@ -71,9 +79,12 @@ public class AccountController {
     }
 
     // account not found
+    // ✅ USER + ADMIN
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     @GetMapping("/{id}")
-    public Account getAccount(@PathVariable Long id) {
-        return accountService.getAccountById(id);
+    public Account getAccount(@PathVariable Long id, Authentication authentication) {
+        String email = authentication.getName();
+        return accountService.getAccountById(id, email);
     }
 
 }

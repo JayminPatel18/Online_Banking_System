@@ -13,6 +13,7 @@ import com.example.online_banking_system.repository.UserRepository;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,23 +62,33 @@ public class AccountService {
     }
 
     // Test 404 by Forcing Exception in Service
-    public Account getAccountById(Long id) {
-        return accountRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Account not found")
-                );
+    public Account getAccountById(Long id, String userEmail) {
+        Account account = accountRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        // 🔐 OWNERSHIP CHECK
+        if (!account.getUser().getEmail().equals(userEmail)) {
+            throw new AccessDeniedException("You are not allowed to access this account");
+        }
+
+        return account;
     }
 
 
     // 18.1 deposit amount
     @Transactional
-    public void deposit(Long accountId, BigDecimal amount){
+    public void deposit(Long accountId, BigDecimal amount, String userEmail){
         if(amount.compareTo(BigDecimal.ZERO) <= 0){
-            throw new RuntimeException("Deposit amount must be positive");
+            throw new IllegalArgumentException("Deposit amount must be positive");
         }
 
         Account account = accountRepository.findById(accountId)
                 .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        //  OWNERSHIP CHECK (MOST IMPORTANT LINE)
+        if (!account.getUser().getEmail().equals(userEmail)) {
+            throw new AccessDeniedException("You are not allowed to access this account");
+        }
 
         BigDecimal newBalance =account.getBalance().add(amount);
 
@@ -98,16 +109,21 @@ public class AccountService {
 
     // 18.2 withdraw amount
     @Transactional
-    public void withdraw(Long accountId, BigDecimal amount){
+    public void withdraw(Long accountId, BigDecimal amount, String userEmail){
         if(amount.compareTo(BigDecimal.ZERO) <= 0){
-            throw new RuntimeException("Withdraw amount must be positive");
+            throw new IllegalArgumentException("Withdraw amount must be positive");
         }
 
         Account account = accountRepository.findById(accountId)
                 .orElseThrow(() -> new RuntimeException("Account not found"));
 
+        // OWNERSHIP CHECK (MOST IMPORTANT LINE)
+        if (!account.getUser().getEmail().equals(userEmail)) {
+            throw new AccessDeniedException("You are not allowed to access this account");
+        }
+
         if(account.getBalance().compareTo(amount) < 0){
-            throw new RuntimeException("Insufficient balance");
+            throw new IllegalStateException("Insufficient balance");
         }
 
         BigDecimal newBalance = account.getBalance().subtract(amount);

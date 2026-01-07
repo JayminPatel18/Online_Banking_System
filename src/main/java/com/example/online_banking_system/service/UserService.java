@@ -9,6 +9,8 @@ import com.example.online_banking_system.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service    // marks this as business logic layer
 public class UserService {
     private final UserRepository userRepository;
@@ -31,5 +33,18 @@ public class UserService {
 
         // Save user
         return userRepository.save(user);
+    }
+
+    // ✅ NEW: GET ALL USERS (ADMIN)
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    // ✅ NEW: DELETE USER (ADMIN)
+    public void deleteUser(Long id) {
+        if (!userRepository.existsById(id)) {
+            throw new RuntimeException("User not found with id: " + id);
+        }
+        userRepository.deleteById(id);
     }
 }

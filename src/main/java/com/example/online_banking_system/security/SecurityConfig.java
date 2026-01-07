@@ -19,6 +19,7 @@ package com.example.online_banking_system.security;
 import jakarta.servlet.Filter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -26,6 +27,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+@EnableMethodSecurity   // ✅ REQUIRED for @PreAuthorize
 public class SecurityConfig {
 
     private final JwtUtil jwtUtil;
@@ -84,7 +86,7 @@ public class SecurityConfig {
                             response.getWriter().write("""
                                         {
                                             "status" : 403,
-                                            "error" : "Forbidden,
+                                            "error" : "Forbidden",
                                             "message" : "You do not have permission to access this resource"
                                         }
                                     """);
